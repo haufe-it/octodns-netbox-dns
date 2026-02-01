@@ -32,6 +32,7 @@ class NetBoxDNSProvider(octodns.provider.base.BaseProvider):
         # "NAPTR",
         "NS",
         "PTR",
+        "SOA",
         # "SPF",
         "SRV",
         "SSHFP",
@@ -221,6 +222,17 @@ class NetBoxDNSProvider(octodns.provider.base.BaseProvider):
             case "TXT":
                 value = self._escape_semicolon(rcd_value)
 
+            case "SOA":
+                value = {
+                    "mname": rdata.mname,
+                    "rname": rdata.rname,
+                    "serial": rdata.serial,
+                    "refresh": rdata.refresh,
+                    "retry": rdata.retry,
+                    "expire": rdata.expire,
+                    "minimum": rdata.minimum,
+                }
+
             case "SRV":
                 value = {
                     "priority": rdata.priority,
@@ -229,7 +241,7 @@ class NetBoxDNSProvider(octodns.provider.base.BaseProvider):
                     "target": self._make_absolute(rdata.target.to_text()),
                 }
 
-            case "ALIAS" | "DS" | "NAPTR" | "SPF" | "TLSA" | "URLFWD" | "SOA":
+            case "ALIAS" | "DS" | "NAPTR" | "SPF" | "TLSA" | "URLFWD":
                 self.log.debug(f"'{rcd_type}' record type not implemented. ignoring record")
                 raise NotImplementedError
 
